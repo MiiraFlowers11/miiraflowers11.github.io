@@ -78,7 +78,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
     handover: {
       enabled: true,
       label: 'Remise en main propre',
-      description: 'Sur rendez-vous, nous vous recontactons',
+      description: 'Écrivez-nous en DM Instagram pour fixer la date',
       price: 0,
       days: 'Date au choix',
       requiresAddress: false,

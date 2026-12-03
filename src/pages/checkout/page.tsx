@@ -297,6 +297,24 @@ export default function CheckoutPage() {
               })}
             </div>
 
+            {method === 'handover' && (
+              <div className="mt-5 flex items-start gap-3 p-4 rounded-2xl bg-brand-50 border border-brand-200">
+                <i className="ri-instagram-line text-2xl text-brand-400 shrink-0" />
+                <p className="text-sm text-ink/80 leading-relaxed">
+                  Pour une remise en main propre, venez nous écrire en DM sur Instagram{' '}
+                  <a
+                    href="https://www.instagram.com/miira_flowers/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-brand-500 underline"
+                  >
+                    @miira_flowers
+                  </a>{' '}
+                  pour qu'on puisse discuter ensemble de la date.
+                </p>
+              </div>
+            )}
+
             {needsAddress && (
               <div className="grid sm:grid-cols-6 gap-4 mt-5">
                 <div className="sm:col-span-6">
@@ -363,7 +381,7 @@ export default function CheckoutPage() {
               </p>
               <p className="mt-1 text-[11px] text-center text-ink/50">
                 Date indicative, sans jour garanti.
-                {method === 'handover' && ' Nous vous contactons pour convenir du rendez-vous.'}
+                {method === 'handover' && ' Écrivez-nous en DM Instagram (@miira_flowers) pour fixer la date ensemble.'}
               </p>
             </div>
             <div className="mt-3 flex gap-3 rounded-2xl bg-white ring-1 ring-brand-100 p-4">

@@ -57,7 +57,7 @@ const FAQ = [
   },
   {
     q: 'Comment se passe la livraison ?',
-    a: 'Nous livrons partout en France en point relais ou à domicile, et proposons la remise en main propre. Les tarifs exacts sont affichés avant le paiement.',
+    a: 'Nous livrons partout en France en point relais ou à domicile, et proposons la remise en main propre : pour celle-ci, venez en DM sur Instagram (@miira_flowers) pour qu’on puisse discuter de la date. Les tarifs exacts sont affichés avant le paiement.',
   },
   {
     q: 'Puis-je ajouter un message ?',
