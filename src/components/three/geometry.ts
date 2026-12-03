@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  * légèrement recourbé vers l'extérieur au sommet.
  * Repère local : base en (0,0,0), hauteur sur +Y, côté concave vers +Z.
  */
-function petal(width: number, height: number, cup: number, curl: number, seg = 7) {
+function petal(width: number, height: number, cup: number, curl: number, seg = 10) {
   const g = new THREE.PlaneGeometry(1, 1, seg, seg + 3);
   const pos = g.attributes.position as THREE.BufferAttribute;
   const colors: number[] = [];
@@ -22,11 +22,11 @@ function petal(width: number, height: number, cup: number, curl: number, seg = 7
     const profile = Math.sqrt(Math.max(0, 1 - ev * ev)) * (0.25 + 0.75 * Math.min(1, v * 2.2)) + 0.04;
     const x = u * width * profile;
     // bord supérieur légèrement ondulé
-    const y = v * height * (1 + 0.04 * Math.cos(u * Math.PI * 2) * v * v);
+    const y = v * height;
     const z = (cup * x * x) / Math.max(width, 0.01) - curl * Math.pow(v, 3) * height;
     pos.setXYZ(i, x, y, z);
     // Dégradé : cœur du pétale plus sombre, bords plus clairs
-    const shade = Math.min(1, 0.42 + 0.58 * Math.pow(v, 0.55) + 0.1 * Math.abs(u) * v);
+    const shade = Math.min(1, 0.5 + 0.5 * Math.pow(v, 0.7));
     colors.push(shade, shade, shade);
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -48,7 +48,7 @@ export function getRoseGeometry() {
     const t = i / (N - 1);
     const theta = i * golden;
     const r = 0.01 + 0.12 * t;
-    const g = petal(0.24 + 0.3 * t, 0.24 + 0.2 * t, 2.6 - 1.4 * t, 0.03 + 0.32 * t * t);
+    const g = petal(0.24 + 0.3 * t, 0.24 + 0.19 * t, 2.8 - 1.4 * t, 0.02 + 0.24 * t * t);
     e.set(-(0.08 + 0.95 * Math.pow(t, 1.4)), theta + Math.PI, 0);
     q.setFromEuler(e);
     m.compose(new THREE.Vector3(Math.sin(theta) * r, -0.06 * t, Math.cos(theta) * r), q, new THREE.Vector3(1, 1, 1));
