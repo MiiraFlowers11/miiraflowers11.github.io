@@ -1,0 +1,181 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #faf8f5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #f4c2c2;
+  color: #3a2a2e;
+}
+
+/* Barre de défilement discrète */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #e8cfd2;
+  border-radius: 999px;
+  border: 3px solid #faf8f5;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d4949c;
+}
+
+:focus-visible {
+  outline: 2px solid #c47f88;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@layer components {
+  /* Fond du hero : dégradé nacré qui respire */
+  .hero-bg {
+    background:
+      radial-gradient(1200px 600px at 85% 10%, rgba(244, 194, 194, 0.45), transparent 60%),
+      radial-gradient(900px 500px at 10% 90%, rgba(246, 227, 211, 0.7), transparent 60%),
+      linear-gradient(180deg, #fffaf8 0%, #fbf3f1 55%, #faf8f5 100%);
+  }
+
+  /* Effet verre dépoli */
+  .glass {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+  }
+
+  /* Titre scintillant rose & or */
+  .text-shimmer {
+    background: linear-gradient(100deg, #c47f88 0%, #e8aab1 25%, #d9b44a 45%, #e8aab1 60%, #a9636d 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 7s ease-in-out infinite;
+  }
+
+  /* Reflet qui balaie le bouton au survol */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.8s ease;
+    z-index: -1;
+  }
+  .btn-shine:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* Pétales qui tombent */
+  .petal {
+    position: absolute;
+    top: -40px;
+    border-radius: 80% 0 80% 0;
+    opacity: 0;
+    animation-name: petal-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    filter: blur(0.3px);
+  }
+
+  /* Apparition au défilement (classe ajoutée par useReveal) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .reveal-in {
+    animation: reveal-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* Carte qui se soulève avec une lueur */
+  .lift {
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.45s ease;
+  }
+  .lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 50px -20px rgba(196, 127, 136, 0.45);
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+}
+
+@keyframes petal-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(60px, 105vh, 0) rotate(540deg);
+  }
+}
+
+@keyframes reveal-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
