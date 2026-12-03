@@ -242,6 +242,30 @@ export function generateAllPositions(count: number): FlowerPosition[] {
     return positions.map(p => ({ ...p, size: flowerSize, totalRadius }));
   }
 
+  // ----- Gros bouquets (> 30) : anneaux concentriques serrés -----
+  if (count > 30) {
+    const ringGap = flowerSize * 0.86;
+    positions.push({ x: 0, y: 0 });
+    let remaining = count - 1;
+    let ring = 1;
+    let lastRadius = 0;
+    while (remaining > 0) {
+      const radius = ring * ringGap;
+      const capacity = Math.floor((2 * Math.PI * radius) / (flowerSize * 0.84));
+      const n = Math.min(capacity, remaining);
+      const offset = ring % 2 === 0 ? Math.PI / n : 0;
+      for (let i = 0; i < n; i++) {
+        const angle = (i / n) * Math.PI * 2 - Math.PI / 2 + offset;
+        positions.push({ x: Math.cos(angle) * radius, y: Math.sin(angle) * radius });
+      }
+      remaining -= n;
+      lastRadius = radius;
+      ring++;
+    }
+    const totalRadius = lastRadius + flowerSize / 2 + 22;
+    return positions.map(p => ({ ...p, size: flowerSize, totalRadius }));
+  }
+
   // ----- General case (fallback) -----
   const innerCircleCount = Math.max(5, Math.min(Math.floor(count * 0.28), 9));
   const innerRadius = (innerCircleCount * spacing) / (2 * Math.PI);

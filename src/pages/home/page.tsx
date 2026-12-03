@@ -397,14 +397,14 @@ export default function HomePage() {
                 <i className="ri-flower-line text-brand-300" /> Bouquets
               </h3>
               <ul className="space-y-1">
-                {sizeOptions.map((o) => (
+                {sizeOptions.filter((o) => o.value <= 30).concat(sizeOptions.filter((o) => o.value > 30).slice(0, 1)).map((o) => (
                   <li key={o.value}>
                     <Link
                       to={`/bouquet-sur-mesure?design=${encodeConfig({ ...INSPIRATIONS[0].config, bouquetSize: o.value, flowerColors: new Array(o.value).fill(null), selectedSupplements: [], selectedLeaf: 'blanc-simple' })}`}
                       className="flex items-center justify-between py-3 px-3 -mx-3 rounded-xl hover:bg-brand-50 transition-colors border-b border-brand-100 last:border-0"
                     >
-                      <span className="text-ink">{o.value === 1 ? '1 rose simple' : `Bouquet de ${o.value} roses`}</span>
-                      <span className="text-2xl font-bold text-brand-400">{formatPrice(o.price)}</span>
+                      <span className="text-ink">{o.value === 1 ? '1 rose simple' : o.value > 30 ? `Plus de 30 roses (jusqu'à ${sizeOptions[sizeOptions.length - 1].value})` : `Bouquet de ${o.value} roses`}</span>
+                      <span className="text-2xl font-bold text-brand-400 whitespace-nowrap">{o.value > 30 && <span className="text-sm font-normal text-ink/60 mr-1">dès</span>}{formatPrice(o.price)}</span>
                     </Link>
                   </li>
                 ))}

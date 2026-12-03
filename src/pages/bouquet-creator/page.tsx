@@ -1079,9 +1079,23 @@ export default function BouquetCreatorPage() {
   /*  Section content renderers                                        */
   /* ================================================================ */
 
-  const renderSizeContent = () => (
+  const renderSizeContent = () => {
+    const allSizes = getSizeOptions(settings);
+    const bigSizes = allSizes.filter((o) => o.value > 30);
+    const bigIndex = bigSizes.findIndex((o) => o.value === bouquetSize);
+    const bigCurrent = bigIndex >= 0 ? bigSizes[bigIndex] : bigSizes[0];
+    const totalRoseStockAll = stockData
+      .filter((s) => s.category === 'rose' && s.status === 'in-stock')
+      .reduce((sum, s) => sum + s.quantity, 0);
+    const pickBig = (idx: number) => {
+      const target = bigSizes[Math.max(0, Math.min(bigSizes.length - 1, idx))];
+      if (!target || totalRoseStockAll < target.value) return;
+      handleSizeChange(target.value);
+    };
+    return (
+    <div>
     <div className="grid grid-cols-4 gap-2">
-      {getSizeOptions(settings).map((o) => ({ value: o.value, label: o.value === 1 ? '1 fleur' : `${o.value} roses`, price: formatPrice(o.price) })).map((opt) => {
+      {allSizes.filter((o) => o.value <= 30).map((o) => ({ value: o.value, label: o.value === 1 ? '1 fleur' : `${o.value} roses`, price: formatPrice(o.price) })).map((opt) => {
         const roseStockItems = stockData.filter((s) => s.category === 'rose' && s.status === 'in-stock');
         const totalRoseStock = roseStockItems.reduce((sum, s) => sum + s.quantity, 0);
         const isDisabled = totalRoseStock < opt.value;
@@ -1114,7 +1128,57 @@ export default function BouquetCreatorPage() {
         );
       })}
     </div>
-  );
+    {bigSizes.length > 0 && bigCurrent && (
+      <div
+        className={`mt-2 rounded-xl border-2 p-3 transition-all ${
+          bigIndex >= 0 ? 'border-[#D4949C] bg-[#D4949C]/10 shadow-md' : 'border-[#F4C2C2]/30'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-[#4A4A4A]">Plus de 30 roses</p>
+            <p className="text-[11px] text-[#4A4A4A]/70">Pour un bouquet XXL, jusqu&apos;à {bigSizes[bigSizes.length - 1].value} roses</p>
+          </div>
+          {bigIndex < 0 ? (
+            <button
+              type="button"
+              onClick={() => { pickBig(0); scrollToPreview(); }}
+              className="shrink-0 rounded-full bg-[#D4949C] px-4 py-2 text-xs font-bold text-white hover:bg-[#C48494] cursor-pointer"
+            >
+              Choisir
+            </button>
+          ) : (
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label="Moins de roses"
+                onClick={() => pickBig(bigIndex - 1)}
+                disabled={bigIndex === 0}
+                className="h-9 w-9 rounded-full border-2 border-[#D4949C] text-[#D4949C] font-bold disabled:opacity-30 cursor-pointer"
+              >
+                −
+              </button>
+              <div className="w-16 text-center leading-tight">
+                <div className="text-lg font-bold text-[#D4949C]">{bigCurrent.value}</div>
+                <div className="text-xs font-bold text-[#D4949C]">{formatPrice(bigCurrent.price)}</div>
+              </div>
+              <button
+                type="button"
+                aria-label="Plus de roses"
+                onClick={() => pickBig(bigIndex + 1)}
+                disabled={bigIndex === bigSizes.length - 1 || totalRoseStockAll < (bigSizes[bigIndex + 1]?.value ?? Infinity)}
+                className="h-9 w-9 rounded-full border-2 border-[#D4949C] text-[#D4949C] font-bold disabled:opacity-30 cursor-pointer"
+              >
+                +
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    )}
+    </div>
+    );
+  };
 
   const renderColorsContent = () => (
     <div>
