@@ -95,13 +95,13 @@ export const LEAF_TYPES: {
 export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
 export const SIZE_OPTIONS = [
-  { value: 1, label: '1 fleur', price: '3€', unitPrice: 3 },
-  { value: 5, label: '5 roses', price: '12€', unitPrice: 12 / 5 },
-  { value: 10, label: '10 roses', price: '18€', unitPrice: 18 / 10 },
-  { value: 15, label: '15 roses', price: '23€', unitPrice: 23 / 15 },
-  { value: 20, label: '20 roses', price: '28€', unitPrice: 28 / 20 },
-  { value: 25, label: '25 roses', price: '34€', unitPrice: 34 / 25 },
-  { value: 30, label: '30 roses', price: '40€', unitPrice: 40 / 30 },
+  { value: 1, label: '1 fleur', price: '4€', unitPrice: 4 },
+  { value: 5, label: '5 roses', price: '17€', unitPrice: 17 / 5 },
+  { value: 10, label: '10 roses', price: '25€', unitPrice: 25 / 10 },
+  { value: 15, label: '15 roses', price: '33€', unitPrice: 33 / 15 },
+  { value: 20, label: '20 roses', price: '42€', unitPrice: 42 / 20 },
+  { value: 25, label: '25 roses', price: '50€', unitPrice: 50 / 25 },
+  { value: 30, label: '30 roses', price: '59€', unitPrice: 59 / 30 },
 ];
 
 export function getColorHex(color: FlowerColor): string {

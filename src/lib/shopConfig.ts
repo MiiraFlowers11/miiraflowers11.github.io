@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   shopOpen: true,
   closedMessage: "La boutique est momentanément fermée. Revenez très vite !",
   announcement: { enabled: false, text: '' },
-  sizePrices: { '1': 3, '5': 12, '10': 18, '15': 23, '20': 28, '25': 34, '30': 40 },
+  sizePrices: { '1': 4, '5': 17, '10': 25, '15': 33, '20': 42, '25': 50, '30': 59 },
   supplementPrices: {
     initial: 6,
     paillette: 3,
