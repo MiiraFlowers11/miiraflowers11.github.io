@@ -40,7 +40,7 @@ function useCountUp(end: number, duration = 2000, suffix = '') {
   return { ref, display: `${count}${suffix}` };
 }
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://miraflowers.fr';
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://miiraflowers11.github.io';
 
 const FAQ = [
   {

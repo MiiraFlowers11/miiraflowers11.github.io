@@ -66,7 +66,7 @@ const STEPS = [
   { id: 'supplements', label: 'Extras', icon: 'ri-sparkling-line', num: 4 },
 ] as const;
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://miraflowers.fr';
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://miiraflowers11.github.io';
 
 const bouquetCreatorJsonLd: Record<string, unknown> = {
   '@context': 'https://schema.org',

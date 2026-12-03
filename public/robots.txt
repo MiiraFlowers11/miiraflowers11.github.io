@@ -5,4 +5,4 @@ Disallow: /admin
 Disallow: /admin/login
 Allow: /
 Allow: /bouquet-sur-mesure
-Sitemap: https://miraflowers.fr/sitemap.xml
+Sitemap: https://miiraflowers11.github.io/sitemap.xml
