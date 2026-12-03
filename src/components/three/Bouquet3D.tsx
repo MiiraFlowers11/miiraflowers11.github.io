@@ -138,7 +138,7 @@ function Roses({
         scales.current[i] = next;
         tmp.position.copy(p.pos);
         tmp.quaternion.copy(p.quat);
-        tmp.scale.setScalar(next * 1.32);
+        tmp.scale.setScalar(next * 1.24);
         tmp.updateMatrix();
         mesh.setMatrixAt(i, tmp.matrix);
         dirty = true;

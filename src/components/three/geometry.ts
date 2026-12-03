@@ -5,86 +5,64 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 /*  Géométries procédurales (générées une fois, partagées)             */
 /* ================================================================== */
 
-let roseCache: THREE.BufferGeometry | null = null;
-
 /**
- * Pétale « coquille » lisse : morceau de sphère dont le haut est arrondi
- * et légèrement roulé vers l'extérieur. Aucune arête → rendu net.
- * cy : hauteur du centre de la sphère, R : rayon, a : direction (rad),
- * span : ouverture horizontale (rad), t0/t1 : angles polaires haut/bas.
+ * Un pétale : plan subdivisé, galbé (creusé vers le cœur) et
+ * légèrement recourbé vers l'extérieur au sommet.
+ * Repère local : base en (0,0,0), hauteur sur +Y, côté concave vers +Z.
  */
-function shellPetal(R: number, cy: number, a: number, span: number, t0: number, t1: number, lip: number, tone: number) {
-  const SU = 16;
-  const SV = 12;
-  const positions: number[] = [];
+function petal(width: number, height: number, cup: number, curl: number, seg = 7) {
+  const g = new THREE.PlaneGeometry(1, 1, seg, seg + 3);
+  const pos = g.attributes.position as THREE.BufferAttribute;
   const colors: number[] = [];
-  const indices: number[] = [];
-  for (let j = 0; j <= SV; j++) {
-    const v = j / SV; // 0 = bord du haut, 1 = base
-    for (let i = 0; i <= SU; i++) {
-      const u = (i / SU) * 2 - 1; // -1 .. 1
-      const phi = a + (u * span) / 2;
-      // bord supérieur arrondi : les côtés du pétale commencent plus bas
-      const top = t0 + (1 - Math.sqrt(Math.max(0, 1 - u * u))) * 0.55;
-      const theta = top + v * (t1 - top);
-      const rr = R * (1 + lip * Math.pow(1 - v, 3));
-      positions.push(Math.sin(theta) * Math.sin(phi) * rr, cy + Math.cos(theta) * rr, Math.sin(theta) * Math.cos(phi) * rr);
-      const crease = 1 - 0.22 * Math.pow(Math.abs(u), 3);
-      const shade = Math.min(1, tone * crease * (0.6 + 0.4 * Math.pow(1 - v, 0.8)));
-      colors.push(shade, shade, shade);
-    }
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i); // -0.5 .. 0.5
+    const v = pos.getY(i) + 0.5; // 0 .. 1
+    // Pétale large et arrondi au sommet (ellipse), étroit à la base
+    const ev = (v - 0.56) / 0.62;
+    const profile = Math.sqrt(Math.max(0, 1 - ev * ev)) * (0.25 + 0.75 * Math.min(1, v * 2.2)) + 0.04;
+    const x = u * width * profile;
+    // bord supérieur légèrement ondulé
+    const y = v * height * (1 + 0.04 * Math.cos(u * Math.PI * 2) * v * v);
+    const z = (cup * x * x) / Math.max(width, 0.01) - curl * Math.pow(v, 3) * height;
+    pos.setXYZ(i, x, y, z);
+    // Dégradé : cœur du pétale plus sombre, bords plus clairs
+    const shade = Math.min(1, 0.42 + 0.58 * Math.pow(v, 0.55) + 0.1 * Math.abs(u) * v);
+    colors.push(shade, shade, shade);
   }
-  const row = SU + 1;
-  for (let j = 0; j < SV; j++) {
-    for (let i = 0; i < SU; i++) {
-      const p = j * row + i;
-      indices.push(p, p + row, p + 1, p + 1, p + row, p + row + 1);
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  g.setIndex(indices);
   return g;
 }
 
-/**
- * Tête de rose « propre » : coquilles lisses emboîtées en spirale,
- * silhouette en dôme (cœur un peu plus haut), comme une rose éternelle.
- * Rayon ≈ 0.5, base vers y = 0.
- */
+let roseCache: THREE.BufferGeometry | null = null;
+
+/** Tête de rose complète (~22 pétales en spirale d'or). Rayon ≈ 0.5. */
 export function getRoseGeometry() {
   if (roseCache) return roseCache;
   const parts: THREE.BufferGeometry[] = [];
-  const DEG = Math.PI / 180;
-  // R : rayon de la coquille, n : pétales, top : hauteur du haut des pétales,
-  // t0 : ouverture du haut, lip : bord roulé, tone : clarté, rot : décalage
-  const RINGS = [
-    { R: 0.07, n: 3, top: 0.33, t0: 8, lip: 0.0, tone: 0.78, rot: 0 },
-    { R: 0.13, n: 3, top: 0.33, t0: 16, lip: 0.04, tone: 0.84, rot: 1.0 },
-    { R: 0.2, n: 4, top: 0.32, t0: 24, lip: 0.06, tone: 0.9, rot: 0.3 },
-    { R: 0.28, n: 5, top: 0.3, t0: 33, lip: 0.08, tone: 0.95, rot: 1.2 },
-    { R: 0.37, n: 5, top: 0.27, t0: 42, lip: 0.1, tone: 1.0, rot: 0.55 },
-    { R: 0.46, n: 6, top: 0.22, t0: 52, lip: 0.12, tone: 1.0, rot: 1.6 },
-  ];
-  for (const ring of RINGS) {
-    const t0 = ring.t0 * DEG;
-    const cy = ring.top - Math.cos(t0) * ring.R;
-    const span = ((Math.PI * 2) / ring.n) * 1.45;
-    for (let i = 0; i < ring.n; i++) {
-      const a = ring.rot + (i / ring.n) * Math.PI * 2;
-      parts.push(shellPetal(ring.R, cy, a, span, t0, 100 * DEG, ring.lip, ring.tone));
-    }
+  const N = 22;
+  const golden = (137.5 * Math.PI) / 180;
+  const m = new THREE.Matrix4();
+  const e = new THREE.Euler(0, 0, 0, 'YXZ');
+  const q = new THREE.Quaternion();
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1);
+    const theta = i * golden;
+    const r = 0.01 + 0.12 * t;
+    const g = petal(0.24 + 0.3 * t, 0.24 + 0.2 * t, 2.6 - 1.4 * t, 0.03 + 0.32 * t * t);
+    e.set(-(0.08 + 0.95 * Math.pow(t, 1.4)), theta + Math.PI, 0);
+    q.setFromEuler(e);
+    m.compose(new THREE.Vector3(Math.sin(theta) * r, -0.06 * t, Math.cos(theta) * r), q, new THREE.Vector3(1, 1, 1));
+    g.applyMatrix4(m);
+    parts.push(g);
   }
   // Petit bouton central
-  const bud = new THREE.SphereGeometry(0.045, 12, 10);
-  bud.scale(1, 1.3, 1);
-  bud.translate(0, 0.27, 0);
+  const bud = new THREE.SphereGeometry(0.05, 10, 8);
+  bud.scale(1, 1.6, 1);
+  bud.translate(0, 0.12, 0);
   bud.deleteAttribute('uv');
-  bud.deleteAttribute('normal');
   const budColors = new Float32Array(bud.attributes.position.count * 3).fill(0.45);
   bud.setAttribute('color', new THREE.BufferAttribute(budColors, 3));
-  parts.forEach((p) => { if (p.getAttribute('uv')) p.deleteAttribute('uv'); });
+  parts.forEach((p) => p.deleteAttribute('uv'));
   const merged = mergeGeometries([...parts, bud]);
   merged.computeVertexNormals();
   merged.computeBoundingSphere();
